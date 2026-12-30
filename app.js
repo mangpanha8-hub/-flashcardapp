@@ -96,8 +96,11 @@
 
   // ---------- Routing / Views ----------
   function showView(name) {
-    $$('.view').forEach((v) => v.classList.remove('active'));
-    $('#view-' + name).classList.add('active');
+    $$('.view').forEach((view) => {
+      const isActive = view.id === 'view-' + name;
+      view.classList.toggle('active', isActive);
+      view.classList.toggle('hidden', !isActive);
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
