@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">Study<span>Flash</span></div>
+    <div class="nav-actions">
+      <button class="nav-btn icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span class="theme-icon" id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="app">
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view active">
+      <header class="view-header">
+        <h1>Your Study Sets</h1>
+        <div class="header-controls">
+          <input type="text" id="setSearch" placeholder="Search sets by title" class="search-input" />
+          <button class="btn btn-primary" id="openCreate">Create New Set</button>
+        </div>
+      </header>
+      <div id="emptyState" class="empty-state hidden">
+        <p>No study sets found.</p>
+      </div>
+      <div id="setsGrid" class="sets-grid"></div>
+    </section>
+
+    <!-- Create / Edit Set -->
+    <section id="view-editor" class="view hidden">
+      <header class="view-header">
+        <button class="btn btn-ghost" id="backToDashboard">← Back</button>
+        <h1 id="editorTitle">Create New Set</h1>
+      </header>
+      <form id="setForm" class="editor-form">
+        <div class="form-group">
+          <label class="form-label">Set Title</label>
+          <input type="text" id="setTitle" placeholder="e.g. Basic Science Terms" required maxlength="100" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="setDesc" placeholder="What is this set about?" rows="3"></textarea>
+        </div>
+        <div class="cards-section">
+          <div class="cards-header">
+            <h2>Flashcards</h2>
+            <button type="button" class="btn btn-sm btn-outline" id="addCard">+ Add Card</button>
+          </div>
+          <div id="cardsList" class="cards-list"></div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelEditor">Cancel</button>
+          <button type="button" class="btn btn-danger" id="deleteSetBtn" style="display:none">Delete Set</button>
+          <button type="submit" class="btn btn-primary">Save Set</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Study Set -->
+    <section id="view-study" class="view hidden">
+      <header class="view-header study-header">
+        <button class="btn btn-ghost" id="backFromStudy">← Back</button>
+        <div class="study-title">
+          <h1 id="studySetTitle">Set Title</h1>
+          <p id="studySetDesc" class="muted"></p>
+        </div>
+        <div class="study-actions">
+          <button class="btn btn-ghost" id="studyDeleteBtn" style="display:none">Delete</button>
+        </div>
+      </header>
+
+      <div class="study-body">
+        <div class="mode-tabs">
+          <button class="tab active" data-mode="flashcard" id="tabFlashcard">Flashcards</button>
+          <button class="tab" data-mode="quiz" id="tabQuiz">Quiz</button>
+        </div>
+
+        <!-- Flashcard Mode -->
+        <div id="mode-flashcard" class="mode-panel active">
+          <div class="card-stage">
+            <div class="flip-card" id="flipCard" tabindex="0" aria-label="Flashcard">
+              <div class="flip-card-inner">
+                <div class="flip-card-face flip-card-front" id="cardFront">
+                  <div class="card-label">Term</div>
+                  <div id="cardTerm" class="card-term"></div>
+                </div>
+                <div class="flip-card-face flip-card-back" id="cardBack">
+                  <div class="card-label">Definition</div>
+                  <div id="cardDef" class="card-def"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card-controls">
+              <button class="btn btn-ghost" id="cardPrev">← Previous</button>
+              <button class="btn btn-icon" id="cardShuffle" title="Shuffle cards">↻</button>
+              <button class="btn btn-ghost" id="cardNext">Next →</button>
+            </div>
+            <div class="card-progress">
+              <span id="cardCounter">Card 1 of 1</span>
+            </div>
+            <p class="card-hint">Click card or press Space to flip</p>
+          </div>
+        </div>
+
+        <!-- Quiz Mode -->
+        <div id="mode-quiz" class="mode-panel hidden">
+          <div class="quiz-header">
+            <div class="quiz-score">
+              <span id="quizScore">0</span> / <span id="quizTotal">0</span>
+            </div>
+            <div class="quiz-progress-bar">
+              <div class="quiz-progress-fill" id="quizProgressFill"></div>
+            </div>
+          </div>
+          <div id="quizQuestion" class="quiz-question">
+            <div class="quiz-term"></div>
+            <div id="quizOptions" class="quiz-options"></div>
+            <div id="quizFeedback" class="quiz-feedback hidden"></div>
+            <div class="quiz-controls">
+              <button class="btn btn-primary hidden" id="quizNext">Next Question →</button>
+            </div>
+          </div>
+          <div id="quizSummary" class="quiz-summary hidden">
+            <h2>Quiz Complete</h2>
+            <p id="quizResultText"></p>
+            <div class="quiz-score-big">
+              <span id="quizFinalScore">0</span> / <span id="quizFinalTotal">0</span>
+            </div>
+            <div class="quiz-summary-actions">
+              <button class="btn btn-outline" id="quizRetake">Retake Quiz</button>
+              <button class="btn btn-primary" id="quizBackToCards">Back to Flashcards</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
