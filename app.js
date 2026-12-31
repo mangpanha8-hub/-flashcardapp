@@ -30,13 +30,48 @@
   function loadSets() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      let sets = [];
       if (!raw) {
-        const seeded = seedData();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-        return seeded;
+        sets = seedData();
+      } else {
+        const parsed = JSON.parse(raw);
+        sets = Array.isArray(parsed) ? parsed : seedData();
       }
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : seedData();
+
+      // Merge default sets so both always have 50 cards, even if an older
+      // version is already saved in localStorage. Custom user sets are kept.
+      const defaults = seedData();
+      const result = [];
+      defaults.forEach((def) => {
+        const existing = sets.find((s) => s.title === def.title);
+        if (!existing) {
+          result.push(def);
+        } else if (
+          !existing.cards ||
+          existing.cards.length !== def.cards.length ||
+          !existing.notes
+        ) {
+          // Upgrade an outdated default set, preserving its id.
+          result.push({
+            ...existing,
+            title: def.title,
+            description: def.description,
+            notes: def.notes,
+            cards: def.cards,
+          });
+        } else {
+          result.push(existing);
+        }
+      });
+      // Keep any custom sets that are not one of the two defaults.
+      sets.forEach((s) => {
+        if (!defaults.some((d) => d.title === s.title)) {
+          result.push(s);
+        }
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+      return result;
     } catch (e) {
       return seedData();
     }
@@ -54,31 +89,135 @@
     const science = {
       id: uid(),
       title: 'Basic Science Terms',
-      description: 'Core terminology from biology, chemistry, and physics.',
+      description: 'Core terminology across biology, physics, chemistry, and Earth/space science.',
+      notes: "Biology: cells are life's basic units; DNA carries genetic instructions; photosynthesis converts light to chemical energy. Physics: gravity attracts masses; velocity is speed with direction; kinetic energy is energy of motion. Chemistry: atoms are the smallest units of elements; the periodic table orders elements by atomic number; acids have pH below 7. Earth/space: the water cycle moves water via evaporation and condensation; the solar system is the Sun plus orbiting planets.",
       createdAt: Date.now(),
       cards: [
-        { term: 'Photosynthesis', definition: 'The process by which plants convert light energy into chemical energy.' },
-        { term: 'Atom', definition: 'The smallest unit of a chemical element.' },
-        { term: 'Gravity', definition: 'The attractive force between masses.' },
-        { term: 'DNA', definition: 'The molecule that carries genetic instructions.' },
-        { term: 'Erosion', definition: 'The process by which wind or water wears away rock and soil.' },
+        { id: uid(), term: 'Photosynthesis', definition: 'The process by which plants convert light energy into chemical energy.' },
+        { id: uid(), term: 'Cell', definition: 'The basic structural and functional unit of life.' },
+        { id: uid(), term: 'DNA', definition: 'The molecule that carries genetic instructions in all living organisms.' },
+        { id: uid(), term: 'Mitochondria', definition: 'The organelle known as the powerhouse of the cell, producing ATP.' },
+        { id: uid(), term: 'Chloroplast', definition: 'The organelle in plant cells where photosynthesis takes place.' },
+        { id: uid(), term: 'Ecosystem', definition: 'A community of living organisms interacting with their physical environment.' },
+        { id: uid(), term: 'Mitosis', definition: 'Cell division that produces two genetically identical daughter cells.' },
+        { id: uid(), term: 'Osmosis', definition: 'The diffusion of water across a selectively permeable membrane.' },
+        { id: uid(), term: 'Prokaryote', definition: 'A single-celled organism without a nucleus or membrane-bound organelles.' },
+        { id: uid(), term: 'Eukaryote', definition: 'An organism whose cells contain a nucleus and membrane-bound organelles.' },
+        { id: uid(), term: 'Gene', definition: 'A segment of DNA that codes for a specific protein or trait.' },
+        { id: uid(), term: 'Chromosome', definition: 'A thread-like structure of DNA and proteins found in the nucleus.' },
+        { id: uid(), term: 'Enzyme', definition: 'A biological catalyst that speeds up chemical reactions in living organisms.' },
+        { id: uid(), term: 'Aerobic Respiration', definition: 'The process cells use to convert glucose and oxygen into ATP, carbon dioxide, and water.' },
+        { id: uid(), term: 'Food Chain', definition: 'A linear sequence showing how energy and nutrients pass from one organism to another.' },
+        { id: uid(), term: 'Gravity', definition: 'The attractive force between two masses.' },
+        { id: uid(), term: 'Velocity', definition: 'The speed of an object in a specific direction.' },
+        { id: uid(), term: 'Acceleration', definition: 'The rate of change of velocity over time.' },
+        { id: uid(), term: 'Kinetic Energy', definition: 'The energy an object possesses due to its motion.' },
+        { id: uid(), term: 'Potential Energy', definition: 'Stored energy based on an object\'s position or state.' },
+        { id: uid(), term: "Newton's First Law", definition: 'An object at rest stays at rest, and an object in motion stays in motion unless acted on by an unbalanced force.' },
+        { id: uid(), term: 'Force', definition: 'A push or pull acting on an object, measured in newtons.' },
+        { id: uid(), term: 'Light', definition: 'Electromagnetic radiation visible to the human eye.' },
+        { id: uid(), term: 'Sound', definition: 'A vibration that travels as a wave through a medium such as air.' },
+        { id: uid(), term: 'Refraction', definition: 'The bending of light as it passes from one medium to another.' },
+        { id: uid(), term: 'Atom', definition: 'The smallest unit of a chemical element.' },
+        { id: uid(), term: 'Molecule', definition: 'Two or more atoms chemically bonded together.' },
+        { id: uid(), term: 'Element', definition: 'A pure substance consisting of only one type of atom.' },
+        { id: uid(), term: 'Compound', definition: 'A substance formed when two or more different elements chemically bond.' },
+        { id: uid(), term: 'Periodic Table', definition: 'A tabular arrangement of chemical elements ordered by atomic number.' },
+        { id: uid(), term: 'Solid', definition: 'A state of matter with definite shape and volume.' },
+        { id: uid(), term: 'Liquid', definition: 'A state of matter with definite volume but no fixed shape.' },
+        { id: uid(), term: 'Gas', definition: 'A state of matter with no fixed shape or volume, expanding to fill its container.' },
+        { id: uid(), term: 'Chemical Reaction', definition: 'A process where reactants transform into new products.' },
+        { id: uid(), term: 'Acid', definition: 'A substance that donates protons or accepts electrons, with pH below 7.' },
+        { id: uid(), term: 'Base', definition: 'A substance that accepts protons or donates hydroxide ions, with pH above 7.' },
+        { id: uid(), term: 'Catalyst', definition: 'A substance that speeds up a chemical reaction without being consumed.' },
+        { id: uid(), term: 'Isotope', definition: 'Variants of a chemical element with the same protons but different neutrons.' },
+        { id: uid(), term: 'Water Cycle', definition: 'The continuous movement of water through evaporation, condensation, and precipitation.' },
+        { id: uid(), term: 'Evaporation', definition: 'The process by which liquid water turns into water vapor.' },
+        { id: uid(), term: 'Solar System', definition: 'The Sun and all objects gravitationally bound to it, including planets and moons.' },
+        { id: uid(), term: 'Galaxy', definition: 'A massive system of stars, gas, dust, and dark matter bound by gravity.' },
+        { id: uid(), term: 'Igneous Rock', definition: 'Rock formed from cooled and solidified magma or lava.' },
+        { id: uid(), term: 'Sedimentary Rock', definition: 'Rock formed from accumulated and compacted mineral or organic particles.' },
+        { id: uid(), term: 'Metamorphic Rock', definition: 'Rock transformed by heat, pressure, or chemical processes deep underground.' },
+        { id: uid(), term: 'Weather', definition: 'The short-term atmospheric conditions in a specific place and time.' },
+        { id: uid(), term: 'Climate', definition: 'The long-term average of weather patterns in a region.' },
+        { id: uid(), term: 'Atmosphere', definition: 'The layer of gases surrounding Earth, held in place by gravity.' },
+        { id: uid(), term: 'Tides', definition: 'The rise and fall of sea levels caused by the gravitational pull of the Moon and Sun.' },
+        { id: uid(), term: 'Constellation', definition: 'A recognized pattern of stars in the night sky.' },
       ],
     };
-    const spanish = {
+    const french = {
       id: uid(),
-      title: 'Common Spanish Words',
-      description: 'Everyday vocabulary to build your Spanish fluency.',
+      title: 'Common French Words',
+      description: 'Practical, everyday French vocabulary for greetings, travel, food, and daily life.',
+      notes: "Greetings: Bonjour (hello), Bonsoir (good evening), Salut (hi/bye), Au revoir (goodbye), Bonne nuit (good night). Polite: S'il vous plaît (please), Merci (thank you), De rien (you're welcome), Excusez-moi (excuse me). Key verbs: Être (to be), Avoir (to have), Aller (to go), Faire (to do/make). Useful travel: L'aéroport (airport), Un billet (a ticket), L'hôtel (hotel), Où est... (where is...).",
       createdAt: Date.now(),
       cards: [
-        { term: 'Hola', definition: 'Hello' },
-        { term: 'Gracias', definition: 'Thank you' },
-        { term: 'Adiós', definition: 'Goodbye' },
-        { term: 'Casa', definition: 'House' },
-        { term: 'Amigo', definition: 'Friend' },
-        { term: 'Comer', definition: 'To eat' },
+        { id: uid(), term: 'Bonjour', definition: 'Hello / Good day' },
+        { id: uid(), term: 'Bonsoir', definition: 'Good evening' },
+        { id: uid(), term: 'Salut', definition: 'Hi / Bye (informal)' },
+        { id: uid(), term: 'Au revoir', definition: 'Goodbye' },
+        { id: uid(), term: 'Bonne nuit', definition: 'Good night' },
+        { id: uid(), term: "S'il vous plaît", definition: 'Please' },
+        { id: uid(), term: 'Merci', definition: 'Thank you' },
+        { id: uid(), term: 'Merci beaucoup', definition: 'Thank you very much' },
+        { id: uid(), term: 'De rien', definition: 'You\'re welcome / It\'s nothing' },
+        { id: uid(), term: 'Je vous en prie', definition: 'You\'re welcome (formal)' },
+        { id: uid(), term: 'Excusez-moi', definition: 'Excuse me' },
+        { id: uid(), term: 'Pardon', definition: 'Sorry / Pardon me' },
+        { id: uid(), term: 'Je suis désolé(e)', definition: 'I am sorry' },
+        { id: uid(), term: 'Enchanté(e)', definition: 'Nice to meet you' },
+        { id: uid(), term: 'Être', definition: 'To be' },
+        { id: uid(), term: 'Avoir', definition: 'To have' },
+        { id: uid(), term: 'Aller', definition: 'To go' },
+        { id: uid(), term: 'Faire', definition: 'To do / To make' },
+        { id: uid(), term: 'Dire', definition: 'To say / To tell' },
+        { id: uid(), term: 'Vouloir', definition: 'To want' },
+        { id: uid(), term: 'Pouvoir', definition: 'To be able to / Can' },
+        { id: uid(), term: 'Savoir', definition: 'To know (a fact)' },
+        { id: uid(), term: 'Connaître', definition: 'To know (a person or place)' },
+        { id: uid(), term: 'Prendre', definition: 'To take / To have (food or drink)' },
+        { id: uid(), term: 'Venir', definition: 'To come' },
+        { id: uid(), term: 'Zéro', definition: 'Zero' },
+        { id: uid(), term: 'Un / Une', definition: 'One' },
+        { id: uid(), term: 'Deux', definition: 'Two' },
+        { id: uid(), term: 'Trois', definition: 'Three' },
+        { id: uid(), term: 'Dix', definition: 'Ten' },
+        { id: uid(), term: 'Vingt', definition: 'Twenty' },
+        { id: uid(), term: 'Cent', definition: 'One hundred' },
+        { id: uid(), term: 'Mille', definition: 'One thousand' },
+        { id: uid(), term: 'Lundi', definition: 'Monday' },
+        { id: uid(), term: 'Mardi', definition: 'Tuesday' },
+        { id: uid(), term: 'Mercredi', definition: 'Wednesday' },
+        { id: uid(), term: 'Janvier', definition: 'January' },
+        { id: uid(), term: 'Février', definition: 'February' },
+        { id: uid(), term: 'Mars', definition: 'March' },
+        { id: uid(), term: 'Avril', definition: 'April' },
+        { id: uid(), term: 'Mai', definition: 'May' },
+        { id: uid(), term: 'Juin', definition: 'June' },
+        { id: uid(), term: 'Juillet', definition: 'July' },
+        { id: uid(), term: 'Le pain', definition: 'Bread' },
+        { id: uid(), term: "L'eau", definition: 'Water' },
+        { id: uid(), term: 'Le café', definition: 'Coffee' },
+        { id: uid(), term: 'Le fromage', definition: 'Cheese' },
+        { id: uid(), term: 'Une pomme', definition: 'An apple' },
+        { id: uid(), term: 'Le vin', definition: 'Wine' },
+        { id: uid(), term: 'La famille', definition: 'Family' },
+        { id: uid(), term: 'Le père', definition: 'Father' },
+        { id: uid(), term: 'La mère', definition: 'Mother' },
+        { id: uid(), term: 'Un ami / Une amie', definition: 'A friend' },
+        { id: uid(), term: "L'école", definition: 'School' },
+        { id: uid(), term: "L'étudiant / L'étudiante", definition: 'Student' },
+        { id: uid(), term: 'Le professeur', definition: 'Teacher' },
+        { id: uid(), term: 'Un livre', definition: 'A book' },
+        { id: uid(), term: "L'aéroport", definition: 'Airport' },
+        { id: uid(), term: 'Un billet', definition: 'A ticket' },
+        { id: uid(), term: "L'hôtel", definition: 'Hotel' },
+        { id: uid(), term: 'Où est...', definition: 'Where is...' },
+        { id: uid(), term: 'Une chambre', definition: 'A room' },
+        { id: uid(), term: 'Je voudrais...', definition: 'I would like...' },
       ],
     };
-    return [science, spanish];
+    return [science, french];
   }
 
   // ---------- Theme ----------
@@ -157,6 +296,7 @@
     $('#setForm').reset();
     $('#setTitle').value = set ? set.title : '';
     $('#setDesc').value = set ? set.description || '' : '';
+    $('#setNotes').value = set ? set.notes || '' : '';
     $('#deleteSetBtn').style.display = set ? '' : 'none';
 
     tempCards = set ? set.cards.map((c) => ({ term: c.term, definition: c.definition })) : [{ term: '', definition: '' }];
@@ -221,6 +361,7 @@
     e.preventDefault();
     const title = $('#setTitle').value.trim();
     const description = $('#setDesc').value.trim();
+    const notes = $('#setNotes').value.trim();
     const cards = tempCards.filter((c) => c.term.trim() && c.definition.trim());
     if (cards.length === 0) {
       alert('Please add at least one complete flashcard (term and definition).');
@@ -236,10 +377,11 @@
       if (set) {
         set.title = title;
         set.description = description;
+        set.notes = notes;
         set.cards = cards;
       }
     } else {
-      sets.push({ id: uid(), title, description, cards, createdAt: Date.now() });
+      sets.push({ id: uid(), title, description, notes, cards, createdAt: Date.now() });
     }
 
     saveSets();
@@ -281,6 +423,33 @@
     $('#studySetTitle').textContent = set.title;
     $('#studySetDesc').textContent = set.description || '';
     $('#studyDeleteBtn').style.display = '';
+
+    // Study Notes
+    const notesEl = $('#studyNotes');
+    const notesText = $('#studyNotesText');
+    const notesToggle = $('#notesToggle');
+    const notesToggleText = $('#notesToggleText');
+    const notesContent = $('#notesContent');
+
+    if (set.notes && set.notes.trim()) {
+      notesText.textContent = set.notes;
+      notesEl.classList.remove('hidden');
+      notesContent.hidden = true;
+      notesToggle.classList.remove('hidden');
+      notesToggleText.textContent = 'Show Study Notes';
+      notesToggle.setAttribute('aria-expanded', 'false');
+    } else {
+      notesEl.classList.add('hidden');
+      notesToggle.classList.add('hidden');
+    }
+
+    notesToggle.onclick = (e) => {
+      e.stopPropagation();
+      const expanded = notesToggle.getAttribute('aria-expanded') === 'true';
+      notesToggle.setAttribute('aria-expanded', String(!expanded));
+      notesToggleText.textContent = !expanded ? 'Hide Study Notes' : 'Show Study Notes';
+      notesContent.hidden = expanded;
+    };
 
     initFlashcards(set);
     initQuiz(set);
@@ -504,7 +673,20 @@
   $('#cardNext').addEventListener('click', () => goFlash('next'));
   $('#cardPrev').addEventListener('click', () => goFlash('prev'));
   $('#cardShuffle').addEventListener('click', shuffleFlashcards);
-  $('#flipCard').addEventListener('click', flipFlashcard);
+
+  // Flip card: supports click (desktop) and pointer/tap (mobile)
+  let lastTouchTime = 0;
+  const handleFlip = (e) => {
+    const now = Date.now();
+    if (e.type === 'touchstart') {
+      if (now - lastTouchTime < 300) return; // suppress duplicated touch
+      lastTouchTime = now;
+      e.preventDefault();
+    }
+    flipFlashcard();
+  };
+  $('#flipCard').addEventListener('click', handleFlip);
+  $('#flipCard').addEventListener('touchstart', handleFlip, { passive: false });
 
   // Quiz controls
   $('#quizNext').addEventListener('click', nextQuizQuestion);
