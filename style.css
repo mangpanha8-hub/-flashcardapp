@@ -378,3 +378,44 @@ body {
   .quiz-summary-actions { flex-direction: column; }
   .quiz-summary-actions .btn { width: 100%; }
 }
+
+/* Mobile touch improvements */
+.set-card {
+  touch-action: manipulation;
+  min-height: 140px;
+}
+.set-card:active { transform: scale(0.97); border-color: var(--primary); }
+.flip-card { touch-action: manipulation; }
+.btn, .tab, .notes-toggle { touch-action: manipulation; }
+.btn:active { transform: scale(0.96); }
+.tab:active { background: var(--primary-light); }
+
+/* Study Notes */
+.study-notes { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1rem; background: var(--surface-secondary); }
+.notes-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+  text-align: left;
+  background: transparent;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.notes-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.notes-arrow { font-size: 0.8rem; color: var(--muted); transition: transform var(--transition); }
+.notes-toggle[aria-expanded="true"] .notes-arrow { transform: rotate(180deg); }
+.notes-content { padding: 0 1rem 1rem; color: var(--ink-secondary); line-height: 1.55; }
+.notes-content[hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .flip-card { max-width: 100%; height: auto; min-height: 260px; }
+  .card-term { font-size: 1.4rem; }
+  .card-def { font-size: 1.15rem; }
+  .study-body { max-width: 100%; }
+  .quiz-options { grid-template-columns: 1fr; }
+}

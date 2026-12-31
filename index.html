@@ -6,16 +6,6 @@
   <title>Flashcard Study</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <script>
-  atOptions = {
-    'key' : 'bc76adf8595bf1d6545136273884ce48',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/bc76adf8595bf1d6545136273884ce48"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -60,6 +50,10 @@
           <label class="form-label">Description</label>
           <textarea id="setDesc" placeholder="What is this set about?" rows="3"></textarea>
         </div>
+        <div class="form-group">
+          <label class="form-label">Study Notes</label>
+          <textarea id="setNotes" placeholder="Quick summary or key concepts to review before studying." rows="3"></textarea>
+        </div>
         <div class="cards-section">
           <div class="cards-header">
             <h2>Flashcards</h2>
@@ -87,6 +81,17 @@
           <button class="btn btn-ghost" id="studyDeleteBtn" style="display:none">Delete</button>
         </div>
       </header>
+
+      <!-- Collapsible Study Notes -->
+      <div class="study-notes" id="studyNotes">
+        <button class="notes-toggle" id="notesToggle" aria-expanded="false" type="button">
+          <span id="notesToggleText">Show Study Notes</span>
+          <span class="notes-arrow">▾</span>
+        </button>
+        <div class="notes-content" id="notesContent" hidden>
+          <p id="studyNotesText"></p>
+        </div>
+      </div>
 
       <div class="study-body">
         <div class="mode-tabs">
@@ -117,7 +122,7 @@
             <div class="card-progress">
               <span id="cardCounter">Card 1 of 1</span>
             </div>
-            <p class="card-hint">Click card or press Space to flip</p>
+            <p class="card-hint">Tap card or press Space to flip</p>
           </div>
         </div>
 
